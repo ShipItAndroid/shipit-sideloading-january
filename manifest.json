@@ -1,0 +1,103 @@
+{
+  "packageBase": "dev.shipit.sideloadingjanuary",
+  "summary": "Key Check: a small Compose app that reads its own package name and signing-certificate SHA-256 from PackageManager and compares them with a bundled registration record, the same package-name-to-signing-key link that Android developer verification registers. It also shows how Android recorded the install (InstallSourceInfo), which for this demo is ADB.",
+  "breakDescription": "Broken flavor: the registration record lists only the team's release key (a labeled demo placeholder), but the tester build is signed with a different key (the local debug key). The app shows KEY NOT REGISTERED in red, with the installed SHA-256 next to the registered one. Per Google's guide, an unregistered app can only be installed or updated with the advanced flow enabled, or with ADB.",
+  "fixDescription": "Fixed flavor: the key the build is actually signed with is added to the registration next to the release key (Google's FAQ says the Android Developer Console lets you add and verify multiple signing keys for one package). A Gradle task reads the fingerprint from the same keystore that signs the APK, so the record cannot drift from the build. The app shows KEY REGISTERED in green and a 'Show what to register' screen with the exact package name and SHA-256 to enter in the console.",
+  "reproduces": false,
+  "flows": {
+    "cap-broken-key-not-registered": {
+      "variant": "broken",
+      "description": "Broken build opens on a red KEY NOT REGISTERED verdict: this install's signing key is not in the registration record, which lists only the release key.",
+      "steps": [
+        { "launch": true },
+        { "waitMs": 2500 }
+      ]
+    },
+    "cap-broken-what-to-register": {
+      "variant": "broken",
+      "description": "From the broken build, open 'Show what to register' to see the exact package name and signing-key SHA-256 the console needs, then copy them.",
+      "steps": [
+        { "launch": true },
+        { "waitMs": 1500 },
+        { "tapText": "Show what to register" },
+        { "waitMs": 2500 },
+        { "tapText": "Copy registration details" },
+        { "waitMs": 2500 }
+      ]
+    },
+    "cap-fixed-key-registered": {
+      "variant": "fixed",
+      "description": "Fixed build opens on a green KEY REGISTERED verdict: package name and signing key both match the registration record (tester key added next to the release key).",
+      "steps": [
+        { "launch": true },
+        { "waitMs": 2500 }
+      ]
+    },
+    "cap-fixed-key-details": {
+      "variant": "fixed",
+      "description": "Scroll the fixed build to show the installed SHA-256 matching the 'Tester build key' entry, and the install source reported by Android as ADB / shell (ADB installs don't require verification).",
+      "steps": [
+        { "launch": true },
+        { "waitMs": 1500 },
+        { "shell": "input swipe 540 1700 540 500 600" },
+        { "waitMs": 1500 },
+        { "shell": "input swipe 540 1700 540 500 600" },
+        { "waitMs": 2500 }
+      ]
+    },
+    "cap-fixed-what-google-says": {
+      "variant": "fixed",
+      "description": "Open 'What Google says': four quoted facts from developer.android.com (registration links package name and signing keys, multiple keys per package, ADB installs exempt, 20-device limited distribution), each with its source URL.",
+      "steps": [
+        { "launch": true },
+        { "waitMs": 1500 },
+        { "tapText": "What Google says" },
+        { "waitMs": 4000 }
+      ]
+    }
+  },
+  "snippets": {
+    "code-read-signing-key": {
+      "description": "Read the current signing certificate with GET_SIGNING_CERTIFICATES and SigningInfo. The last entry in getSigningCertificateHistory() is the current signer; multi-signer APKs use getApkContentsSigners().",
+      "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
+      "startLine": 35,
+      "endLine": 46,
+      "highlight": [38, 44, 45]
+    },
+    "code-sha256-and-match": {
+      "description": "Registered means the package name matches and one of the installed certificates' SHA-256 values is in the record. The SHA-256 is over the DER certificate, the same value keytool and signingReport print.",
+      "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
+      "startLine": 20,
+      "endLine": 32,
+      "highlight": [22, 23, 32]
+    },
+    "code-broken-record": {
+      "description": "The broken flavor's registration record: only the release key (a labeled demo placeholder). The tester build is signed with a different key, so it never matches.",
+      "file": "app/src/broken/assets/registration.json",
+      "startLine": 1,
+      "endLine": 6,
+      "highlight": [4]
+    },
+    "code-fixed-record-from-keystore": {
+      "description": "The fix: a Gradle task reads the SHA-256 from the keystore that actually signs the build and adds it to the registration record next to the release key.",
+      "file": "app/build.gradle.kts",
+      "startLine": 47,
+      "endLine": 56,
+      "highlight": [47, 48, 55]
+    },
+    "code-install-source": {
+      "description": "InstallSourceInfo shows how Android recorded the install: installer, initiator and package source. adb installs come from the shell, the path Google says doesn't require verification.",
+      "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
+      "startLine": 59,
+      "endLine": 69,
+      "highlight": [61, 62, 69]
+    }
+  },
+  "notReproducible": [
+    "The actual install block can't be reproduced. Enforcement runs in a Google system service on certified devices and checks registration with Google's servers. It applies to installs from participating stores in Brazil, Indonesia, Singapore and Thailand from Sep 30, 2026, and goes global in 2027. An emulator with a local APK and no registered developer account won't trigger it on demand, so this demo never shows or imitates a system install dialog.",
+    "The capture stage installs the APKs with adb. Google's FAQ says ADB installs don't require verification, so even on an enforcing device these installs would succeed. The red verdict is the app's own check against a bundled record, not the platform's decision.",
+    "The registration record is a bundled JSON file that stands in for the Android Developer Console. The app doesn't call the Android Developer ID Status API or any Google service. The broken flavor's 'release key' fingerprint is a placeholder, not a real certificate.",
+    "The advanced flow (developer options, anti-coaching check, restart, 24-hour wait, 7-day or indefinite allow) isn't shown. It's system UI and needs an enforcing certified device. Record it on a real device or label it 'as reported'.",
+    "Identity verification, limited distribution invitations (20-device cap) and managed-device or organization-store installs happen in Google's consoles and device management. An app can't reproduce them."
+  ]
+}
