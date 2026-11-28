@@ -108,7 +108,7 @@ private fun CheckScreen(r: CheckResult, onRerun: () -> Unit, onRegister: () -> U
         Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(20.dp).testTag("verdict"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(headline, fontSize = 32.sp, fontWeight = FontWeight.Black, color = color)
+        Text(headline, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Black, color = color)
         Text(detail, fontSize = 20.sp, lineHeight = 28.sp)
     }
     Text(Variant.SCENARIO, fontSize = 18.sp, color = Muted, lineHeight = 26.sp)
