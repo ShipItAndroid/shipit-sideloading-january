@@ -60,37 +60,37 @@
     "code-read-signing-key": {
       "description": "Read the current signing certificate with GET_SIGNING_CERTIFICATES and SigningInfo. The last entry in getSigningCertificateHistory() is the current signer; multi-signer APKs use getApkContentsSigners().",
       "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
-      "startLine": 35,
-      "endLine": 46,
-      "highlight": [38, 44, 45]
+      "startLine": 63,
+      "endLine": 74,
+      "highlight": [64, 70, 72]
     },
     "code-sha256-and-match": {
       "description": "Registered means the package name matches and one of the installed certificates' SHA-256 values is in the record. The SHA-256 is over the DER certificate, the same value keytool and signingReport print.",
       "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
-      "startLine": 20,
+      "startLine": 21,
       "endLine": 32,
-      "highlight": [22, 23, 32]
+      "highlight": [25, 27, 32]
     },
     "code-broken-record": {
       "description": "The broken flavor's registration record: only the release key (a labeled demo placeholder). The tester build is signed with a different key, so it never matches.",
       "file": "app/src/broken/assets/registration.json",
       "startLine": 1,
-      "endLine": 6,
-      "highlight": [4]
+      "endLine": 9,
+      "highlight": [5, 6]
     },
     "code-fixed-record-from-keystore": {
       "description": "The fix: a Gradle task reads the SHA-256 from the keystore that actually signs the build and adds it to the registration record next to the release key.",
       "file": "app/build.gradle.kts",
-      "startLine": 47,
-      "endLine": 56,
-      "highlight": [47, 48, 55]
+      "startLine": 70,
+      "endLine": 79,
+      "highlight": [72, 74, 78]
     },
     "code-install-source": {
       "description": "InstallSourceInfo shows how Android recorded the install: installer, initiator and package source. adb installs come from the shell, the path Google says doesn't require verification.",
       "file": "app/src/main/java/dev/shipit/demo/RegistrationCheck.kt",
-      "startLine": 59,
-      "endLine": 69,
-      "highlight": [61, 62, 69]
+      "startLine": 111,
+      "endLine": 119,
+      "highlight": [111, 113, 114]
     }
   },
   "notReproducible": [
